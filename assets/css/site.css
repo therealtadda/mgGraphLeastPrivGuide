@@ -54,11 +54,20 @@ a:focus-visible, button:focus-visible, input:focus-visible, .table-wrap:focus-vi
 }
 .main-content table th { background: var(--cp-surface-soft); }
 .table-wrap { overflow-x: auto; margin-bottom: 1.5rem; }
-.scope-table { min-width: 68rem !important; }
-.scope-table code { overflow-wrap: anywhere; white-space: normal; }
+/* Keep scrolling on the focusable region, not the inner wrapper added by the theme. */
+.table-wrap > .table-wrapper { overflow: visible; margin: 0; }
+.main-content .scope-table {
+  width: 100%;
+  min-width: 32rem;
+  table-layout: fixed;
+  overflow-wrap: anywhere;
+}
+.scope-table th, .scope-table td { min-width: 0; }
+.scope-table thead th:first-child { width: 26%; }
+.scope-table thead th:nth-child(2),
+.scope-table thead th:nth-child(3) { width: 18%; }
+.scope-table code { white-space: normal; }
 .scope-table ul { padding-left: 1.2rem; margin: 0; }
-.scope-table td { min-width: 10rem; }
-.scope-table td:first-child { min-width: 12rem; }
 .scope-filter {
   display: block;
   width: min(100%, 38rem);
@@ -91,6 +100,5 @@ a:focus-visible, button:focus-visible, input:focus-visible, .table-wrap:focus-vi
   font-weight: 700;
 }
 .scope-meta { font-size: 0.86rem; }
-.scope-source { white-space: nowrap; }
 .copy-status { min-height: 1.5em; }
 [hidden] { display: none !important; }
