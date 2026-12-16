@@ -56,6 +56,7 @@
             <strong>Delegated role:</strong> {{ row.min_entra_role | escape }}<br>
             {{ row.notes | escape }}<br>
             <a class="scope-source" href="{{ row.learn_url | escape }}">Microsoft Learn API reference</a>
+            {% if row.additional_learn_url %}<br><a class="scope-source" href="{{ row.additional_learn_url | escape }}">Additional Microsoft Learn guidance</a>{% endif %}
             <span class="scope-meta"> · checked {{ row.last_checked | escape }}</span>
           </td>
         </tr>
