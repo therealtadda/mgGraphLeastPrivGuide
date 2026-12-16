@@ -33,6 +33,40 @@ administrator accounts, protected resources and Intune operations can require
 additional role assignments or product-specific RBAC. Licensing, tenant
 policies, national clouds and API versions can also affect availability.
 
+## Plan a Conditional Access rollout
+
+Inventory existing policies, templates, named locations, and authentication
+strengths with read permissions. Use What If to evaluate a specific sign-in,
+then create a **report-only** policy (`enabledForReportingButNotEnforced`) to
+observe real sign-ins without enforcing the new policy. Review the intended
+targets, emergency-access exclusions, and pilot outcomes before switching
+the policy to `enabled`. Report-only can still prompt for a device certificate
+in some scenarios; see [report-only guidance](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-conditional-access-report-only).
+
+Graph policy changes are separate from the [Conditional Access Optimization
+Agent's phased rollout plans](https://learn.microsoft.com/en-us/entra/security-copilot/conditional-access-agent-optimization-phased-rollout),
+which Microsoft documents as a Security Copilot feature in Entra. The Graph
+policy scopes in the cheat sheet are not permissions for managing those plans.
+
+Authentication methods policy controls which methods users can register and use.
+Authentication strength controls which combinations satisfy a Conditional
+Access requirement. Changing either can affect sign-ins; changing a user's
+registered methods is a separate operation with different permissions.
+
+## Purview: Graph versus compliance PowerShell
+
+Use the Graph task rows for eDiscovery, Audit search, and records management
+operations exposed by those endpoints. Purview roles and case access still
+apply; an eDiscovery consent grant does not grant access to all Purview
+workloads. App-only support also varies by operation.
+
+For DLP policy administration, use [Security & Compliance PowerShell](https://learn.microsoft.com/en-us/powershell/exchange/connect-to-scc-powershell)
+(`Connect-IPPSSession`), not `Connect-MgGraph`. Use
+[`Get-DlpCompliancePolicy`](https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/get-dlpcompliancepolicy?view=exchange-ps)
+to read policies and [`Set-DlpCompliancePolicy`](https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/set-dlpcompliancepolicy?view=exchange-ps)
+to modify them. Assign the appropriate [Purview roles](https://learn.microsoft.com/en-us/purview/purview-permissions)
+for the operation; the Graph scope table does not apply to these cmdlets.
+
 ## Selected SharePoint sites
 
 `Sites.Selected` limits an app to explicitly assigned site collections; consent

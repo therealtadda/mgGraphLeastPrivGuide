@@ -1,4 +1,4 @@
-{% assign risk_scopes = 'Directory.ReadWrite.All,RoleManagement.ReadWrite.Directory,AppRoleAssignment.ReadWrite.All,Application.ReadWrite.All' | split: ',' %}
+{% assign risk_scopes = 'Directory.ReadWrite.All,RoleManagement.ReadWrite.Directory,AppRoleAssignment.ReadWrite.All,Application.ReadWrite.All,RoleAssignmentSchedule.ReadWrite.Directory,RoleEligibilitySchedule.ReadWrite.Directory,RoleManagementPolicy.ReadWrite.Directory,PrivilegedEligibilitySchedule.ReadWrite.AzureADGroup' | split: ',' %}
 {% assign categories = site.data.scopes | group_by: 'category' %}
 <div class="scope-controls">
   <label for="scope-filter"><strong>Filter tasks, commands, scopes, or categories</strong></label>

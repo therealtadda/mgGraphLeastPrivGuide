@@ -279,6 +279,186 @@
   learn_url: "https://learn.microsoft.com/en-us/graph/api/rbacapplication-list-roleeligibilityschedules?view=graph-rest-1.0"
   verified: true
   last_checked: "2026-12-16"
+- category: Roles
+  task: List active PIM assignments for Microsoft Entra roles
+  cmdlet: "Get-MgRoleManagementDirectoryRoleAssignmentScheduleInstance -All"
+  http: "GET /roleManagement/directory/roleAssignmentScheduleInstances"
+  delegated_least: [RoleAssignmentSchedule.Read.Directory]
+  application_least: [RoleAssignmentSchedule.Read.Directory]
+  higher_privileged: [RoleAssignmentSchedule.ReadWrite.Directory, RoleManagement.Read.Directory, RoleManagement.Read.All, RoleManagement.ReadWrite.Directory]
+  min_entra_role: "Security Reader or Global Reader"
+  notes: "Shows active assignment instances, including activated eligible roles. Use the separate eligibility read to find roles a user could activate."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/rbacapplication-list-roleassignmentscheduleinstances?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Roles
+  task: Make a user eligible for a Microsoft Entra role in PIM
+  cmdlet: "New-MgRoleManagementDirectoryRoleEligibilityScheduleRequest -BodyParameter $eligibility"
+  http: "POST /roleManagement/directory/roleEligibilityScheduleRequests"
+  delegated_least: [RoleEligibilitySchedule.ReadWrite.Directory]
+  application_least: [RoleEligibilitySchedule.ReadWrite.Directory]
+  higher_privileged: [RoleManagement.ReadWrite.Directory]
+  min_entra_role: "Privileged Role Administrator"
+  notes: "Use adminAssign and specify the principal, role definition, directory scope and schedule. Eligibility can lead to privilege elevation; prefer a narrow directory scope and an expiry."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/rbacapplication-post-roleeligibilityschedulerequests?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Roles
+  task: Assign an active Microsoft Entra role through PIM as an administrator
+  cmdlet: "New-MgRoleManagementDirectoryRoleAssignmentScheduleRequest -BodyParameter $assignment"
+  http: "POST /roleManagement/directory/roleAssignmentScheduleRequests"
+  delegated_least: [RoleAssignmentSchedule.ReadWrite.Directory]
+  application_least: [RoleAssignmentSchedule.ReadWrite.Directory]
+  higher_privileged: [RoleManagement.ReadWrite.Directory]
+  min_entra_role: "Privileged Role Administrator"
+  notes: "For adminAssign, not a user's self-activation. Prefer eligibility when possible; confirm the target, role, directory scope and expiry before granting immediate access."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/rbacapplication-post-roleassignmentschedulerequests?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Roles
+  task: Find tenant-scoped PIM policies for Microsoft Entra roles
+  cmdlet: "Get-MgPolicyRoleManagementPolicyAssignment -Filter \"scopeId eq '/' and scopeType eq 'DirectoryRole'\" -All"
+  http: "GET /policies/roleManagementPolicyAssignments"
+  delegated_least: [RoleManagementPolicy.Read.Directory]
+  application_least: [RoleManagementPolicy.Read.Directory]
+  higher_privileged: [RoleManagement.Read.Directory, RoleManagement.Read.All, RoleManagementPolicy.ReadWrite.Directory, RoleManagement.ReadWrite.Directory]
+  min_entra_role: "Security Reader or Global Reader"
+  notes: "Use the returned policyId to read or update the rules. The policy assignment describes role settings, not the user's eligibility or active entitlement."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/policyroot-list-rolemanagementpolicyassignments?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Roles
+  task: Read PIM policy rules for a Microsoft Entra role
+  cmdlet: "Get-MgPolicyRoleManagementPolicyRule -UnifiedRoleManagementPolicyId $policyId -All"
+  http: "GET /policies/roleManagementPolicies/{id}/rules"
+  delegated_least: [RoleManagementPolicy.Read.Directory]
+  application_least: [RoleManagementPolicy.Read.Directory]
+  higher_privileged: [RoleManagement.Read.Directory, RoleManagement.Read.All, RoleManagementPolicy.ReadWrite.Directory, RoleManagement.ReadWrite.Directory]
+  min_entra_role: "Security Reader or Global Reader"
+  notes: "Read a directory role's activation requirements, approval rules and maximum durations without permission to change them. This row does not cover PIM for Groups policy rules."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/unifiedrolemanagementpolicy-list-rules?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Roles
+  task: Update a PIM policy rule for a Microsoft Entra role
+  cmdlet: "Update-MgPolicyRoleManagementPolicyRule -UnifiedRoleManagementPolicyId $policyId -UnifiedRoleManagementPolicyRuleId $ruleId -BodyParameter $changes"
+  http: "PATCH /policies/roleManagementPolicies/{id}/rules/{id}"
+  delegated_least: [RoleManagementPolicy.ReadWrite.Directory]
+  application_least: [RoleManagementPolicy.ReadWrite.Directory]
+  higher_privileged: [RoleManagement.ReadWrite.Directory]
+  min_entra_role: "Privileged Role Administrator"
+  notes: "Use the rule-specific type in the request. Changes can affect approvals, MFA and activation duration; read the current rule and validate the target before updating it."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/unifiedrolemanagementpolicyrule-update?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Roles
+  task: List eligible membership or ownership for a group in PIM
+  cmdlet: "Get-MgIdentityGovernancePrivilegedAccessGroupEligibilityScheduleInstance -Filter \"groupId eq '$groupId'\" -All"
+  http: "GET /identityGovernance/privilegedAccess/group/eligibilityScheduleInstances"
+  delegated_least: [PrivilegedEligibilitySchedule.Read.AzureADGroup]
+  application_least: [PrivilegedEligibilitySchedule.Read.AzureADGroup]
+  higher_privileged: [PrivilegedEligibilitySchedule.ReadWrite.AzureADGroup]
+  min_entra_role: "Global Reader for the read-only administrator scenario"
+  notes: "Filter by groupId as shown or by principalId. This is eligibility for membership or ownership, not directory role eligibility."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/privilegedaccessgroup-list-eligibilityscheduleinstances?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Roles
+  task: Make a user eligible for membership in a group in PIM
+  cmdlet: "New-MgIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest -BodyParameter $eligibility"
+  http: "POST /identityGovernance/privilegedAccess/group/eligibilityScheduleRequests"
+  delegated_least: [PrivilegedEligibilitySchedule.ReadWrite.AzureADGroup]
+  application_least: [PrivilegedEligibilitySchedule.ReadWrite.AzureADGroup]
+  higher_privileged: []
+  min_entra_role: "Groups Administrator for ordinary groups; Privileged Role Administrator for role-assignable groups"
+  notes: "Use adminAssign with accessId member and a time limit. The group may itself grant privileged access. The endpoint also lists a removal-specific permission; it is not an alternative for granting eligibility."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/privilegedaccessgroup-post-eligibilityschedulerequests?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Auth methods/MFA
+  task: Read the tenant authentication methods policy
+  cmdlet: "Get-MgPolicyAuthenticationMethodPolicy"
+  http: "GET /policies/authenticationMethodsPolicy"
+  delegated_least: [Policy.Read.AuthenticationMethod]
+  application_least: [Policy.Read.AuthenticationMethod]
+  higher_privileged: [Policy.Read.All, Policy.ReadWrite.AuthenticationMethod]
+  min_entra_role: "Global Reader"
+  notes: "Read tenant-wide methods policy settings, such as registration enforcement. This is separate from listing a user's registered methods."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/authenticationmethodspolicy-get?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Auth methods/MFA
+  task: Update the tenant authentication methods policy
+  cmdlet: "Update-MgPolicyAuthenticationMethodPolicy -BodyParameter $changes"
+  http: "PATCH /policies/authenticationMethodsPolicy"
+  delegated_least: [Policy.ReadWrite.AuthenticationMethod]
+  application_least: [Policy.ReadWrite.AuthenticationMethod]
+  higher_privileged: []
+  min_entra_role: "Authentication Policy Administrator"
+  notes: "Use for tenant policy settings such as the registration campaign. Test changes with a pilot group before applying them broadly; this does not edit a user's registered methods."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/authenticationmethodspolicy-update?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Auth methods/MFA
+  task: Read Microsoft Authenticator method settings
+  cmdlet: "Get-MgPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration -AuthenticationMethodConfigurationId 'MicrosoftAuthenticator'"
+  http: "GET /policies/authenticationMethodsPolicy/authenticationMethodConfigurations/microsoftAuthenticator"
+  delegated_least: [Policy.Read.AuthenticationMethod]
+  application_least: [Policy.Read.AuthenticationMethod]
+  higher_privileged: [Policy.ReadWrite.AuthenticationMethod]
+  min_entra_role: "Global Reader"
+  notes: "Read whether the method is enabled and which users or groups the tenant configuration targets."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/microsoftauthenticatorauthenticationmethodconfiguration-get?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Auth methods/MFA
+  task: Update Microsoft Authenticator method settings
+  cmdlet: "Update-MgPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration -AuthenticationMethodConfigurationId 'MicrosoftAuthenticator' -BodyParameter $changes"
+  http: "PATCH /policies/authenticationMethodsPolicy/authenticationMethodConfigurations/microsoftAuthenticator"
+  delegated_least: [Policy.ReadWrite.AuthenticationMethod]
+  application_least: [Policy.ReadWrite.AuthenticationMethod]
+  higher_privileged: []
+  min_entra_role: "Authentication Policy Administrator"
+  notes: "Use the Microsoft Authenticator configuration type in the request. Check existing targets and make only the intended changes; incorrect targeting can affect users' ability to sign in."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/microsoftauthenticatorauthenticationmethodconfiguration-update?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Auth methods/MFA
+  task: List authentication strength policies
+  cmdlet: "Get-MgPolicyAuthenticationStrengthPolicy -All"
+  http: "GET /policies/authenticationStrengthPolicies"
+  delegated_least: [Policy.Read.AuthenticationMethod]
+  application_least: [Policy.Read.AuthenticationMethod]
+  higher_privileged: [Policy.Read.All, Policy.ReadWrite.AuthenticationMethod, Policy.ReadWrite.ConditionalAccess]
+  min_entra_role: "Security Reader"
+  notes: "Inventory built-in and custom strengths and their allowed method combinations. A strength defines which combinations satisfy a requirement; it does not enable methods for users."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/authenticationstrengthroot-list-policies?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Auth methods/MFA
+  task: Create a custom authentication strength
+  cmdlet: "New-MgPolicyAuthenticationStrengthPolicy -BodyParameter $strength"
+  http: "POST /policies/authenticationStrengthPolicies"
+  delegated_least: [Policy.ReadWrite.ConditionalAccess]
+  application_least: [Policy.ReadWrite.ConditionalAccess]
+  higher_privileged: [Policy.ReadWrite.AuthenticationMethod]
+  min_entra_role: "Conditional Access Administrator"
+  notes: "Create a custom set of allowed combinations. Creation alone does not enforce the strength; applying it requires a Conditional Access policy."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/authenticationstrengthroot-post-policies?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Auth methods/MFA
+  task: Update a custom authentication strength
+  cmdlet: "Update-MgPolicyAuthenticationStrengthPolicy -AuthenticationStrengthPolicyId $strengthId -BodyParameter $changes"
+  http: "PATCH /policies/authenticationStrengthPolicies/{id}"
+  delegated_least: [Policy.ReadWrite.ConditionalAccess]
+  application_least: [Policy.ReadWrite.ConditionalAccess]
+  higher_privileged: [Policy.ReadWrite.AuthenticationMethod]
+  min_entra_role: "Conditional Access Administrator"
+  notes: "Built-in strengths cannot be edited. Review all Conditional Access policies using the custom strength before changing its allowed combinations."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/authenticationstrengthpolicy-update?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
 - category: Auth methods/MFA
   task: List another user's authentication methods
   cmdlet: "Get-MgUserAuthenticationMethod -UserId $userId"
@@ -412,8 +592,9 @@
   application_alternatives: [[Application.Read.All, Policy.ReadWrite.ConditionalAccess]]
   higher_privileged: [Application.Read.All]
   min_entra_role: "Conditional Access Administrator"
-  notes: "Both scopes are required. Application.Read.All is an alternative to Policy.Read.All only when combined with Policy.ReadWrite.ConditionalAccess. Learn documents a known issue that can require additional consent. Prefer report-only and verify exclusions before enabling."
+  notes: "Both scopes are required. Application.Read.All is an alternative to Policy.Read.All only when combined with Policy.ReadWrite.ConditionalAccess. Learn documents a known issue that can require additional consent. For staging, set state to enabledForReportingButNotEnforced and review pilot sign-ins before enforcing."
   learn_url: "https://learn.microsoft.com/en-us/graph/api/conditionalaccessroot-post-policies?view=graph-rest-1.0"
+  additional_learn_url: "https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-conditional-access-report-only"
   verified: true
   last_checked: "2026-12-16"
 - category: Conditional Access
@@ -426,8 +607,58 @@
   application_alternatives: [[Application.Read.All, Policy.ReadWrite.ConditionalAccess]]
   higher_privileged: [Application.Read.All]
   min_entra_role: "Conditional Access Administrator"
-  notes: "Both scopes are required. Application.Read.All is an alternative to Policy.Read.All only when combined with Policy.ReadWrite.ConditionalAccess. Learn documents a known issue that can require additional consent."
+  notes: "Both scopes are required. Application.Read.All is an alternative to Policy.Read.All only when combined with Policy.ReadWrite.ConditionalAccess. Learn documents a known issue that can require additional consent. Review report-only evidence and policy targets before changing state to enabled."
   learn_url: "https://learn.microsoft.com/en-us/graph/api/conditionalaccesspolicy-update?view=graph-rest-1.0"
+  additional_learn_url: "https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-conditional-access-report-only"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Conditional Access
+  task: List Conditional Access policy templates for planning
+  cmdlet: "Get-MgIdentityConditionalAccessTemplate -All"
+  http: "GET /identity/conditionalAccess/templates"
+  delegated_least: [Policy.Read.All]
+  application_least: [Policy.Read.All]
+  higher_privileged: []
+  min_entra_role: "Security Reader for standard properties"
+  notes: "Inspect Microsoft-provided starting points before drafting a tenant policy. Reading a template does not create or enforce a policy."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/conditionalaccessroot-list-templates?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Conditional Access
+  task: Simulate a sign-in with Conditional Access What If
+  cmdlet: "Test-MgIdentityConditionalAccess -BodyParameter $scenario"
+  http: "POST /identity/conditionalAccess/evaluate"
+  delegated_least: [Policy.Read.ConditionalAccess]
+  application_least: [Policy.Read.ConditionalAccess]
+  higher_privileged: [Policy.Read.All, Policy.ReadWrite.ConditionalAccess]
+  min_entra_role: "Not specified by the Graph API reference"
+  notes: "This POST evaluates the supplied sign-in details and does not change policy. It is not a substitute for reviewing real report-only sign-ins. TODO: Confirm whether the delegated Graph call requires a minimum Entra role."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/conditionalaccessroot-evaluate?view=graph-rest-1.0"
+  additional_learn_url: "https://learn.microsoft.com/en-us/entra/identity/conditional-access/what-if-tool"
+  verified: false
+  last_checked: "2026-12-16"
+- category: Conditional Access
+  task: List Conditional Access named locations
+  cmdlet: "Get-MgIdentityConditionalAccessNamedLocation -All"
+  http: "GET /identity/conditionalAccess/namedLocations"
+  delegated_least: [Policy.Read.All]
+  application_least: [Policy.Read.All]
+  higher_privileged: []
+  min_entra_role: "Security Reader for standard properties"
+  notes: "Inventory IP and country locations before referencing one in policy conditions. Check the endpoint for properties that require a different role."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/conditionalaccessroot-list-namedlocations?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Conditional Access
+  task: Create a Conditional Access named location
+  cmdlet: "New-MgIdentityConditionalAccessNamedLocation -BodyParameter $location"
+  http: "POST /identity/conditionalAccess/namedLocations"
+  delegated_least: [Policy.Read.All, Policy.ReadWrite.ConditionalAccess]
+  application_least: [Policy.Read.All, Policy.ReadWrite.ConditionalAccess]
+  higher_privileged: []
+  min_entra_role: "Conditional Access Administrator"
+  notes: "Supply an IP or country location type. Review trust settings and policy references separately; creating the location does not attach it to a policy."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/conditionalaccessroot-post-namedlocations?view=graph-rest-1.0"
   verified: true
   last_checked: "2026-12-16"
 - category: Apps & service principals
@@ -560,6 +791,166 @@
   min_entra_role: "Intune RBAC assignment required"
   notes: "Intune licensing, RBAC and device platform support apply."
   learn_url: "https://learn.microsoft.com/en-us/graph/api/intune-devices-manageddevice-remotelock?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Devices/Intune
+  task: Restart an Intune managed device
+  cmdlet: "Restart-MgDeviceManagementManagedDeviceNow -ManagedDeviceId $managedDeviceId"
+  http: "POST /deviceManagement/managedDevices/{id}/rebootNow"
+  delegated_least: [DeviceManagementManagedDevices.PrivilegedOperations.All]
+  application_least: [DeviceManagementManagedDevices.PrivilegedOperations.All]
+  higher_privileged: []
+  min_entra_role: "Intune Help Desk Operator or scoped custom Intune role with Remote tasks: Reboot now"
+  notes: "Confirm the managed device and platform support. This action can interrupt the user; coordinate the timing."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/intune-devices-manageddevice-rebootnow?view=graph-rest-1.0"
+  additional_learn_url: "https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/ref-built-in-roles#help-desk-operator"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Devices/Intune
+  task: List Intune device configuration profiles
+  cmdlet: "Get-MgDeviceManagementDeviceConfiguration -All"
+  http: "GET /deviceManagement/deviceConfigurations"
+  delegated_least: [DeviceManagementConfiguration.Read.All]
+  application_least: [DeviceManagementConfiguration.Read.All]
+  higher_privileged: [DeviceManagementConfiguration.ReadWrite.All]
+  min_entra_role: "Intune Read Only Operator or scoped custom Intune role with Device configurations: Read"
+  notes: "Lists profiles exposed by deviceConfigurations, not every Settings Catalog policy. Intune licensing and assignment scope apply."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/intune-deviceconfig-deviceconfiguration-list?view=graph-rest-1.0"
+  additional_learn_url: "https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/ref-built-in-roles#read-only-operator"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Devices/Intune
+  task: Create a Windows general configuration profile in Intune
+  cmdlet: "New-MgDeviceManagementDeviceConfiguration -BodyParameter $profile"
+  http: "POST /deviceManagement/deviceConfigurations"
+  delegated_least: [DeviceManagementConfiguration.ReadWrite.All]
+  application_least: [DeviceManagementConfiguration.ReadWrite.All]
+  higher_privileged: []
+  min_entra_role: "Intune Policy and Profile Manager or scoped custom Intune role with Device configurations: Create"
+  notes: "Supply the windows10GeneralConfiguration type and settings. This endpoint creates a profile; it does not deploy it to a group."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/intune-deviceconfig-windows10generalconfiguration-create?view=graph-rest-1.0"
+  additional_learn_url: "https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/ref-built-in-roles#policy-and-profile-manager"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Devices/Intune
+  task: Assign an Intune device configuration profile
+  cmdlet: "Set-MgDeviceManagementDeviceConfiguration -DeviceConfigurationId $profileId -Assignments $assignments"
+  http: "POST /deviceManagement/deviceConfigurations/{id}/assign"
+  delegated_least: [DeviceManagementConfiguration.ReadWrite.All]
+  application_least: [DeviceManagementConfiguration.ReadWrite.All]
+  higher_privileged: []
+  min_entra_role: "Intune Policy and Profile Manager or scoped custom Intune role with Device configurations: Assign"
+  notes: "Review existing assignments before submitting the intended set of targets. Use a pilot group before broad deployment."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/intune-deviceconfig-deviceconfiguration-assign?view=graph-rest-1.0"
+  additional_learn_url: "https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/ref-built-in-roles#policy-and-profile-manager"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Devices/Intune
+  task: List Intune device compliance policies
+  cmdlet: "Get-MgDeviceManagementDeviceCompliancePolicy -All"
+  http: "GET /deviceManagement/deviceCompliancePolicies"
+  delegated_least: [DeviceManagementConfiguration.Read.All]
+  application_least: [DeviceManagementConfiguration.Read.All]
+  higher_privileged: [DeviceManagementConfiguration.ReadWrite.All]
+  min_entra_role: "Intune Read Only Operator or scoped custom Intune role with Device compliance policies: Read"
+  notes: "Reads configured compliance policies, not the current compliance status of each managed device."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/intune-deviceconfig-devicecompliancepolicy-list?view=graph-rest-1.0"
+  additional_learn_url: "https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/ref-built-in-roles#read-only-operator"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Devices/Intune
+  task: Assign an Intune device compliance policy
+  cmdlet: "Set-MgDeviceManagementDeviceCompliancePolicy -DeviceCompliancePolicyId $policyId -Assignments $assignments"
+  http: "POST /deviceManagement/deviceCompliancePolicies/{id}/assign"
+  delegated_least: [DeviceManagementConfiguration.ReadWrite.All]
+  application_least: [DeviceManagementConfiguration.ReadWrite.All]
+  higher_privileged: []
+  min_entra_role: "Intune Policy and Profile Manager or scoped custom Intune role with Device compliance policies: Assign"
+  notes: "Verify the intended assignment set and test with a pilot. Compliance changes can affect access when Conditional Access requires compliant devices."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/intune-deviceconfig-devicecompliancepolicy-assign?view=graph-rest-1.0"
+  additional_learn_url: "https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/ref-built-in-roles#policy-and-profile-manager"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Purview
+  task: List accessible Purview eDiscovery cases
+  cmdlet: "Get-MgSecurityCaseEdiscoveryCase -All"
+  http: "GET /security/cases/ediscoveryCases"
+  delegated_least: [eDiscovery.Read.All]
+  application_least: [eDiscovery.Read.All]
+  higher_privileged: [eDiscovery.ReadWrite.All]
+  min_entra_role: "Purview eDiscovery Manager for own cases; eDiscovery Administrator for all cases"
+  notes: "Graph consent does not grant case access by itself. App-only access requires Purview-side setup and is documented for cases with premium features enabled."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/security-casesroot-list-ediscoverycases?view=graph-rest-1.0"
+  additional_learn_url: "https://learn.microsoft.com/en-us/purview/edisc-ref-api-guide"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Purview
+  task: Create a Purview eDiscovery case
+  cmdlet: "New-MgSecurityCaseEdiscoveryCase -BodyParameter $case"
+  http: "POST /security/cases/ediscoveryCases"
+  delegated_least: []
+  delegated_status: unknown
+  application_least: []
+  application_status: unknown
+  higher_privileged: []
+  min_entra_role: "Purview eDiscovery Manager for own cases"
+  notes: "TODO: Confirm the write minimum for each mode. The create endpoint lists eDiscovery.Read.All as least, but the app-auth guide distinguishes eDiscovery.Read.All for reads and eDiscovery.ReadWrite.All for writes. Do not treat the read scope as a verified write recommendation."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/security-casesroot-post-ediscoverycases?view=graph-rest-1.0"
+  additional_learn_url: "https://learn.microsoft.com/en-us/graph/security-ediscovery-appauthsetup"
+  verified: false
+  last_checked: "2026-12-16"
+- category: Purview
+  task: Start a Purview Audit search for Microsoft Entra events
+  cmdlet: "New-MgSecurityAuditLogQuery -BodyParameter $query"
+  http: "POST /security/auditLog/queries"
+  delegated_least: [AuditLogsQuery-Entra.Read.All]
+  application_least: [AuditLogsQuery-Entra.Read.All]
+  higher_privileged: [AuditLogsQuery.Read.All]
+  min_entra_role: "Purview Audit Reader (View-Only Audit Logs)"
+  notes: "This POST starts a search; it does not modify audit records or policy. Set an Entra record type and date range. Different workloads have different read scopes."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/security-auditcoreroot-post-auditlogqueries?view=graph-rest-1.0"
+  additional_learn_url: "https://learn.microsoft.com/en-us/purview/audit-get-started"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Purview
+  task: Read records from a completed Purview Audit search for Microsoft Entra events
+  cmdlet: "Get-MgSecurityAuditLogQueryRecord -AuditLogQueryId $queryId -All"
+  http: "GET /security/auditLog/queries/{id}/records"
+  delegated_least: [AuditLogsQuery-Entra.Read.All]
+  application_least: [AuditLogsQuery-Entra.Read.All]
+  higher_privileged: [AuditLogsQuery.Read.All]
+  min_entra_role: "Purview Audit Reader (View-Only Audit Logs)"
+  notes: "Use the ID of an accessible, completed Entra audit query. Audit retention and administrative unit scope can limit results."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/security-auditlogquery-list-records?view=graph-rest-1.0"
+  additional_learn_url: "https://learn.microsoft.com/en-us/purview/audit-search"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Purview
+  task: List Purview retention labels
+  cmdlet: "Get-MgSecurityLabelRetentionLabel -All"
+  http: "GET /security/labels/retentionLabels"
+  delegated_least: [RecordsManagement.Read.All]
+  application_least: []
+  application_status: unsupported
+  higher_privileged: [RecordsManagement.ReadWrite.All]
+  min_entra_role: "Purview role group with View-Only Record Management"
+  notes: "This lists records management labels, not sensitivity labels or retention policies. The API does not support application access."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/security-labelsroot-list-retentionlabel?view=graph-rest-1.0"
+  additional_learn_url: "https://learn.microsoft.com/en-us/purview/get-started-with-records-management"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Purview
+  task: Create a Purview retention label
+  cmdlet: "New-MgSecurityLabelRetentionLabel -BodyParameter $label"
+  http: "POST /security/labels/retentionLabels"
+  delegated_least: [RecordsManagement.ReadWrite.All]
+  application_least: []
+  application_status: unsupported
+  higher_privileged: []
+  min_entra_role: "Purview Records Management role group"
+  notes: "Review retention, record declaration and disposition settings before creating the label. This operation does not publish or apply the label."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/security-labelsroot-post-retentionlabel?view=graph-rest-1.0"
+  additional_learn_url: "https://learn.microsoft.com/en-us/purview/get-started-with-records-management"
   verified: true
   last_checked: "2026-12-16"
 - category: Reports
