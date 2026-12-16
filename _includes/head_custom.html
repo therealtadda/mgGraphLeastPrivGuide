@@ -1,65 +1,110 @@
 <script>
   (() => {
-    const param = new URLSearchParams(window.location.search).get("scoutTheme");
-    const theme =
-      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    document.documentElement.setAttribute("data-theme", theme);
+    const key = "mg-graph-scope-theme";
+    const validModes = ["system", "light", "dark"];
+    const override = new URLSearchParams(window.location.search).get("scoutTheme");
+    let savedMode;
+    try {
+      savedMode = window.localStorage.getItem(key);
+    } catch (error) {
+      console.warn("Theme preference could not be read from local storage.", error);
+    }
+    const mode = validModes.includes(override)
+      ? override
+      : validModes.includes(savedMode)
+        ? savedMode
+        : "system";
+    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.themeMode = mode;
+    document.documentElement.dataset.theme = mode === "system" ? systemTheme : mode;
   })();
 </script>
 <style>
 :root {
   color-scheme: light;
-  --cp-bg: #f7f4ef;
-  --cp-bg-elevated: #fcfbf8;
+  --cp-bg: #f5f7fa;
+  --cp-bg-elevated: #eef2f6;
   --cp-surface: #ffffff;
-  --cp-surface-soft: #f5f5f5;
-  --cp-border: #dedede;
-  --cp-border-strong: #919191;
-  --cp-text: #242424;
-  --cp-text-muted: #5c5c5c;
-  --cp-text-soft: #6f6f6f;
-  --cp-accent: #b11f4b;
-  --cp-accent-hover: #9a1a41;
-  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-surface-soft: #e8eef4;
+  --cp-border: #c7d2de;
+  --cp-border-strong: #526477;
+  --cp-text: #17212b;
+  --cp-text-muted: #3e4c5b;
+  --cp-text-soft: #526477;
+  --cp-accent: #005a9c;
+  --cp-accent-hover: #004578;
+  --cp-accent-soft: rgba(0, 90, 156, 0.12);
   --cp-accent-fg: #ffffff;
-  --cp-success: #16a34a;
-  --cp-danger: #dc2626;
-  --cp-warning: #f59e0b;
-  --cp-link: #0078d4;
+  --cp-success: #176b3a;
+  --cp-danger: #a4262c;
+  --cp-warning: #7a4b00;
+  --cp-warning-soft: #fff0c2;
+  --cp-link: #005ea8;
   --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
   --cp-overlay: rgba(255, 255, 255, 0.8);
   --cp-panel: rgba(255, 255, 255, 0.86);
   --cp-panel-strong: rgba(255, 255, 255, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.55);
-  --cp-highlight: rgba(177, 31, 75, 0.12);
+  --cp-highlight: rgba(0, 90, 156, 0.12);
 }
 html[data-theme="dark"] {
   color-scheme: dark;
-  --cp-bg: #3d3b3a;
-  --cp-bg-elevated: #343231;
-  --cp-surface: #292929;
-  --cp-surface-soft: #2e2e2e;
-  --cp-border: #474747;
-  --cp-border-strong: #5f5f5f;
-  --cp-text: #dedede;
-  --cp-text-muted: #919191;
-  --cp-text-soft: #b0b0b0;
-  --cp-accent: #fd8ea1;
-  --cp-accent-hover: #fb7b91;
-  --cp-accent-soft: rgba(253, 142, 161, 0.14);
-  --cp-accent-fg: #1a1a1a;
-  --cp-success: #4ade80;
-  --cp-danger: #f87171;
-  --cp-warning: #fbbf24;
-  --cp-link: #4da6ff;
+  --cp-bg: #151b24;
+  --cp-bg-elevated: #1d2632;
+  --cp-surface: #202a36;
+  --cp-surface-soft: #2a3746;
+  --cp-border: #435263;
+  --cp-border-strong: #a3b1bf;
+  --cp-text: #f3f6f9;
+  --cp-text-muted: #c3cdd7;
+  --cp-text-soft: #a3b1bf;
+  --cp-accent: #9ccfff;
+  --cp-accent-hover: #c0e0ff;
+  --cp-accent-soft: rgba(156, 207, 255, 0.16);
+  --cp-accent-fg: #172a3c;
+  --cp-success: #91d4a6;
+  --cp-danger: #ffaaaa;
+  --cp-warning: #ffd166;
+  --cp-warning-soft: rgba(255, 209, 102, 0.14);
+  --cp-link: #9ccfff;
   --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
-  --cp-overlay: rgba(41, 41, 41, 0.88);
-  --cp-panel: rgba(41, 41, 41, 0.72);
-  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-overlay: rgba(32, 42, 54, 0.88);
+  --cp-panel: rgba(32, 42, 54, 0.72);
+  --cp-panel-strong: rgba(32, 42, 54, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.04);
-  --cp-highlight: rgba(253, 142, 161, 0.12);
+  --cp-highlight: rgba(156, 207, 255, 0.16);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --cp-bg: #151b24;
+    --cp-bg-elevated: #1d2632;
+    --cp-surface: #202a36;
+    --cp-surface-soft: #2a3746;
+    --cp-border: #435263;
+    --cp-border-strong: #a3b1bf;
+    --cp-text: #f3f6f9;
+    --cp-text-muted: #c3cdd7;
+    --cp-text-soft: #a3b1bf;
+    --cp-accent: #9ccfff;
+    --cp-accent-hover: #c0e0ff;
+    --cp-accent-soft: rgba(156, 207, 255, 0.16);
+    --cp-accent-fg: #172a3c;
+    --cp-success: #91d4a6;
+    --cp-danger: #ffaaaa;
+    --cp-warning: #ffd166;
+    --cp-warning-soft: rgba(255, 209, 102, 0.14);
+    --cp-link: #9ccfff;
+    --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+    --cp-overlay: rgba(32, 42, 54, 0.88);
+    --cp-panel: rgba(32, 42, 54, 0.72);
+    --cp-panel-strong: rgba(32, 42, 54, 0.96);
+    --cp-sheen: rgba(255, 255, 255, 0.04);
+    --cp-highlight: rgba(156, 207, 255, 0.16);
+  }
 }
 </style>
 <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
 <link rel="stylesheet" href="{{ '/assets/css/print.css' | relative_url }}" media="print">
 <script defer src="{{ '/assets/js/filter.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/theme.js' | relative_url }}"></script>
