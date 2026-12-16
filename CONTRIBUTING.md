@@ -48,7 +48,8 @@ alternatives to the primary set. Never list two alternatives in a single
 
 The validator requires PowerShell, `powershell-yaml`, and
 `Microsoft.Graph.Authentication`. See the repository README for setup.
-`Find-MgGraphPermission` uses the installed module's offline
-permission metadata unless explicitly run online; metadata can lag Microsoft
-Learn. An unknown name fails validation: update the module and investigate
-the mismatch rather than changing the scope to an invented value.
+`Find-MgGraphPermission` uses the installed module's offline metadata unless
+explicitly run online. If it lags Microsoft Learn, rerun with
+`-UseLearnFallback` to check misses against the public permission catalog, as
+Pages does without an Entra app. A name or access type missing from both
+catalogs still fails; investigate the mismatch rather than substituting a scope.

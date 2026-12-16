@@ -1,11 +1,16 @@
 [CmdletBinding()]
 param(
     [string] $Path = (Join-Path $PSScriptRoot '..\_data\scopes.yml'),
-    [switch] $Online
+    [switch] $Online,
+    [switch] $UseLearnFallback
 )
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+
+if ($Online -and $UseLearnFallback) {
+    throw '-Online and -UseLearnFallback cannot be used together.'
+}
 
 foreach ($module in @('powershell-yaml', 'Microsoft.Graph.Authentication')) {
     if (-not (Get-Module -ListAvailable -Name $module)) {
@@ -27,11 +32,30 @@ if ($Online) {
 }
 
 $errors = [System.Collections.Generic.List[string]]::new()
-$lookupCache = @{}
+$lookupCache = [hashtable]::new([StringComparer]::Ordinal)
+$learnCatalog = $null
 $required = @(
     'category', 'task', 'cmdlet', 'http', 'delegated_least', 'application_least',
     'higher_privileged', 'min_entra_role', 'notes', 'learn_url', 'verified', 'last_checked'
 )
+
+function Get-LearnPermissionCatalog {
+    $uri = 'https://learn.microsoft.com/en-us/graph/permissions-reference?accept=text/markdown'
+    $markdown = (Invoke-WebRequest -Uri $uri -TimeoutSec 30 -ErrorAction Stop).Content
+    $catalog = [hashtable]::new([StringComparer]::Ordinal)
+    $pattern = '(?m)^### (?<name>[\w.-]+)\s*\r?\n\| Category \| Application \| Delegated \|\r?\n\| --- \| --- \| --- \|\r?\n\| Identifier \| (?<app>[^|]+) \| (?<delegated>[^|]+) \|'
+    foreach ($match in [regex]::Matches($markdown, $pattern)) {
+        $id = [guid]::Empty
+        $catalog[$match.Groups['name'].Value] = @{
+            Application = [guid]::TryParseExact($match.Groups['app'].Value, 'D', [ref] $id)
+            Delegated = [guid]::TryParseExact($match.Groups['delegated'].Value, 'D', [ref] $id)
+        }
+    }
+    if ($catalog.Count -eq 0) {
+        throw "Could not read the scope and access-type tables from $uri."
+    }
+    return $catalog
+}
 
 function Test-PermissionName {
     param([string] $Name, [string] $PermissionType, [string] $Context)
@@ -51,9 +75,22 @@ function Test-PermissionName {
                 throw "Permission lookup failed for '$Name' ($PermissionType): $($_.Exception.Message)"
             }
         }
+        if (-not $lookupCache[$key] -and $UseLearnFallback) {
+            if ($null -eq $script:learnCatalog) {
+                $script:learnCatalog = Get-LearnPermissionCatalog
+            }
+            $entry = $script:learnCatalog[$Name]
+            if ($entry -and ($entry[$PermissionType] -or
+                ($PermissionType -eq 'Any' -and ($entry.Application -or $entry.Delegated)))) {
+                Write-Warning "Permission '$Name' ($PermissionType) was absent from the offline SDK catalog; exact match verified against Microsoft Learn."
+                $lookupCache[$key] = $true
+            }
+        }
     }
     if (-not $lookupCache[$key]) {
-        $errors.Add("${Context}: permission '$Name' ($PermissionType) was not returned by Find-MgGraphPermission -ExactMatch.")
+        $message = "${Context}: permission '$Name' ($PermissionType) was not returned by Find-MgGraphPermission -ExactMatch."
+        if ($UseLearnFallback) { $message += ' No exact match for this access type in Microsoft Learn either.' }
+        $errors.Add($message)
     }
 }
 

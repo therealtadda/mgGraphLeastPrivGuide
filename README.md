@@ -36,13 +36,15 @@ module and investigate any remaining mismatch; validation deliberately fails
 on unknown permission names instead of guessing. Unverified or stale rows
 produce warnings.
 
-Microsoft.Graph.Authentication 2.42.0 does not include 22 permission/access-type
-pairs that Microsoft Learn currently documents. Do not replace documented scopes
-to work around this difference. The Pages workflow prefers a live Graph
-permission catalog using GitHub OIDC. Until that is configured, it runs the
-strict offline check and deliberately fails if its local catalog is stale.
+The Pages workflow can deploy without an Entra app. It checks the installed
+SDK first, then uses `-UseLearnFallback` to check misses against the public
+[Microsoft Graph permissions reference](https://learn.microsoft.com/en-us/graph/permissions-reference).
+The fallback requires an exact name and access-type match, warns for each
+match that the SDK missed, and fails if neither catalog recognizes a permission.
+Schema and source-link checks still block deployment. The fallback checks
+permission names and types, not whether an endpoint accepts a permission.
 
-### Configure credential-free GitHub OIDC validation
+### Optional: configure live Graph validation with GitHub OIDC
 
 1. In Microsoft Entra, register an app for this repository and add a federated
    credential with issuer `https://token.actions.githubusercontent.com`,
@@ -58,8 +60,7 @@ strict offline check and deliberately fails if its local catalog is stale.
    credentials in the workflow or share them in an issue or pull request.
 4. Run the workflow from `main`. With these secrets present it signs in with
    GitHub OIDC, refreshes the Graph catalog, and runs the same exact-match
-   checks before deployment. Without these secrets, the offline validation
-   remains strict and reports the stale-catalog mismatch.
+   checks before deployment. The public Learn fallback is not used in live mode.
 
 The local `-Online` option also requires an already authorized Graph context:
 
@@ -75,11 +76,11 @@ This command does not grant application permissions.
 
 ## Publish with GitHub Pages
 
-The repository is configured to use the Pages workflow. A push to `main` or
-a manual run from `main` validates, builds, and deploys the site. The initial
-deployment waits for strict scope validation to pass. `_config.yml` uses the project-site base path
-`/mgGraphLeastPrivGuide`; change it if publishing from a differently named
-repository or a custom-domain root.
+Under **Settings > Pages**, select **GitHub Actions** as the source. A push
+to `main` or a manual run from `main` validates, builds, and deploys the site.
+No Entra app or Azure secrets are required. `_config.yml` uses the project-site
+base path `/mgGraphLeastPrivGuide`; change it if publishing from a differently
+named repository or a custom-domain root.
 
 Task entries live only in `_data/scopes.yml`. See [CONTRIBUTING.md](CONTRIBUTING.md)
 for the schema and verification process.
