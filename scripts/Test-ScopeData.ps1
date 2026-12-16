@@ -82,6 +82,16 @@ for ($index = 0; $index -lt $rows.Count; $index++) {
         $url.UserInfo -or -not $url.IsDefaultPort) {
         $errors.Add("$context has an invalid Microsoft Learn HTTPS URL.")
     }
+    if ($row.Contains('additional_learn_url')) {
+        $additionalUrl = $null
+        if ($row.additional_learn_url -isnot [string] -or
+            [string]::IsNullOrWhiteSpace($row.additional_learn_url) -or
+            -not [Uri]::TryCreate($row.additional_learn_url, [UriKind]::Absolute, [ref] $additionalUrl) -or
+            $additionalUrl.Scheme -cne 'https' -or $additionalUrl.Host -cne 'learn.microsoft.com' -or
+            $additionalUrl.UserInfo -or -not $additionalUrl.IsDefaultPort) {
+            $errors.Add("$context has an invalid additional Microsoft Learn HTTPS URL.")
+        }
+    }
     if ($row.verified -isnot [bool]) {
         $errors.Add("$context verified must be a boolean.")
     } elseif (-not $row.verified) {

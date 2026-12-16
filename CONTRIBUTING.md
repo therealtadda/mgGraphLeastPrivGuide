@@ -33,6 +33,9 @@ Every row has `category`, `task`, `cmdlet`, `http`, `delegated_least`,
 exact Graph permission names; all names in a `*_least` array are required
 together. `higher_privileged` lists broader options, not an AND set; their
 access-type and target restrictions remain in the reference.
+Rows may also set `additional_learn_url` for authoritative Learn material
+that documents a property-specific requirement, role, or supplemental
+authorization step.
 
 Optional `delegated_status` and `application_status` are `supported`
 (default), `unsupported`, or `unknown`. A supported mode requires at least one

@@ -14,7 +14,14 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
     steps:
       - uses: actions/checkout@v4
       - name: Install PowerShell modules
@@ -22,7 +29,31 @@ jobs:
         run: |
           Install-Module powershell-yaml -Scope CurrentUser -Force
           Install-Module Microsoft.Graph.Authentication -Scope CurrentUser -Force
-      - name: Validate scope data
+      - name: Sign in with GitHub OIDC
+        if: env.AZURE_CLIENT_ID != '' && env.AZURE_TENANT_ID != ''
+        uses: azure/login@v2
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: Validate against current Microsoft Graph permissions
+        if: env.AZURE_CLIENT_ID != '' && env.AZURE_TENANT_ID != ''
+        shell: pwsh
+        run: |
+          $accessToken = az account get-access-token --resource-type ms-graph --query accessToken -o tsv
+          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($accessToken)) {
+            throw 'Could not acquire a Microsoft Graph token through Azure OIDC.'
+          }
+          Connect-MgGraph -AccessToken (ConvertTo-SecureString $accessToken -AsPlainText -Force) -ContextScope Process -NoWelcome
+          try {
+            ./scripts/Test-ScopeData.Tests.ps1
+            ./scripts/Test-ScopeData.ps1 -Online
+          } finally {
+            Disconnect-MgGraph -ErrorAction SilentlyContinue
+            Remove-Variable accessToken
+          }
+      - name: Validate using the installed offline catalog
+        if: env.AZURE_CLIENT_ID == '' || env.AZURE_TENANT_ID == ''
         shell: pwsh
         run: |
           ./scripts/Test-ScopeData.Tests.ps1

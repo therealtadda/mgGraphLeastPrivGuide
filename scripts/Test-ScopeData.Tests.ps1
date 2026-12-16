@@ -51,6 +51,9 @@ $row = New-Row
 $row.learn_url = 'https://learn.microsoft.com.example.org/graph/api/user-list'
 Test-Fixture 'invalid Learn host' $row $false 'invalid Microsoft Learn'
 $row = New-Row
+$row.additional_learn_url = 'https://learn.microsoft.com.example.org/entra/roles'
+Test-Fixture 'invalid additional Learn host' $row $false 'invalid additional Microsoft Learn'
+$row = New-Row
 $row.delegated_least = @('NotARealPermission.NotReal')
 Test-Fixture 'unknown scope' $row $false 'not returned'
 $row = New-Row

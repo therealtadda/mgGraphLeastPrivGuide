@@ -30,9 +30,10 @@
   application_least: [User.Read.All]
   higher_privileged: [User.ReadWrite.All, Directory.Read.All, Directory.ReadWrite.All]
   min_entra_role: "Default member permissions; guests cannot list users"
-  notes: "Uses an advanced query with eventual consistency. TODO: Confirm the least permission for assignedLicenses specifically against the property reference."
+  notes: "Uses an advanced query with eventual consistency. Microsoft 365 guidance for license-filter queries specifies User.Read.All."
   learn_url: "https://learn.microsoft.com/en-us/graph/api/user-list?view=graph-rest-1.0"
-  verified: false
+  additional_learn_url: "https://learn.microsoft.com/en-us/microsoft-365/identity/view-licensed-and-unlicensed-users-with-microsoft-365-powershell?view=o365-worldwide"
+  verified: true
   last_checked: "2026-12-16"
 - category: Users
   task: Create a user
@@ -77,10 +78,11 @@
   delegated_least: [User.RevokeSessions.All]
   application_least: [User.RevokeSessions.All]
   higher_privileged: [User.ReadWrite.All, Directory.ReadWrite.All]
-  min_entra_role: "TODO: Confirm the least role for another user and privileged targets"
-  notes: "TODO: The API page does not specify the minimum delegated role. Revocation may take a few minutes and does not revoke sessions for external users in their home tenant."
+  min_entra_role: "Helpdesk Administrator for ordinary users; privileged targets can require an elevated role"
+  notes: "The Entra role permissions reference grants invalidateAllRefreshTokens to Helpdesk Administrators. Revocation may take a few minutes and does not revoke sessions for external users in their home tenant."
   learn_url: "https://learn.microsoft.com/en-us/graph/api/user-revokesigninsessions?view=graph-rest-1.0"
-  verified: false
+  additional_learn_url: "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference"
+  verified: true
   last_checked: "2026-12-16"
 - category: Users
   task: Delete a user
@@ -319,11 +321,12 @@
   task: Remove another user's phone authentication method
   cmdlet: "Remove-MgUserAuthenticationPhoneMethod -UserId $userId -PhoneAuthenticationMethodId $methodId"
   http: "DELETE /users/{id}/authentication/phoneMethods/{id}"
-  delegated_least: [UserAuthMethod-Phone.ReadWrite.All]
+  delegated_least: []
+  delegated_status: unknown
   application_least: [UserAuthenticationMethod.ReadWrite.All]
-  higher_privileged: [UserAuthenticationMethod.ReadWrite.All]
+  higher_privileged: [UserAuthenticationMethod.ReadWrite.All, UserAuthMethod-Phone.ReadWrite.All, UserAuthenticationMethod.ReadWrite]
   min_entra_role: "Authentication Administrator; privileged targets may require a higher role"
-  notes: "The delegated permission listed first on Learn is for the signed-in user only. TODO: Confirm whether the phone-specific application permission is sufficient; Learn ranks the broader app permission first. A default MFA phone method cannot be deleted until the user changes their default."
+  notes: "TODO: Confirm the delegated minimum: the endpoint table lists UserAuthMethod-Phone.ReadWrite, while the permissions reference describes that phone-specific scope as own-user access. Application access is listed as UserAuthenticationMethod.ReadWrite.All. A default MFA phone method cannot be deleted until the user changes their default."
   learn_url: "https://learn.microsoft.com/en-us/graph/api/phoneauthenticationmethod-delete?view=graph-rest-1.0"
   verified: false
   last_checked: "2026-12-16"
@@ -579,9 +582,22 @@
   application_least: [Sites.Read.All]
   higher_privileged: [Sites.ReadWrite.All]
   min_entra_role: "Signed-in user's SharePoint access applies"
-  notes: "The endpoint table lists Sites.Read.All. For selected-site access, see the separate site-grant row and Microsoft Learn's Selected permissions overview; TODO: verify Sites.Selected for this exact endpoint before treating it as a substitute."
+  notes: "Tenant-wide site reads use the permission listed on the endpoint page. For an explicitly granted site, use the separate selected-access row and grant the app only its selected permission."
   learn_url: "https://learn.microsoft.com/en-us/graph/api/site-get?view=graph-rest-1.0"
-  verified: false
+  verified: true
+  last_checked: "2026-12-16"
+- category: SharePoint/Sites
+  task: Read a site with selected permissions
+  cmdlet: "Get-MgSite -SiteId $siteId"
+  http: "GET /sites/{id}"
+  delegated_least: [Sites.Selected]
+  application_least: [Sites.Selected]
+  higher_privileged: [Sites.Read.All]
+  min_entra_role: "Delegated use also requires the signed-in user's site access; a separate administrator provisions the site grant"
+  notes: "Consent Sites.Selected, grant this app the read role on the target site, and use a token containing Sites.Selected. Consent alone grants no site access."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/site-get?view=graph-rest-1.0"
+  additional_learn_url: "https://learn.microsoft.com/en-us/graph/permissions-selected-overview"
+  verified: true
   last_checked: "2026-12-16"
 - category: SharePoint/Sites
   task: Grant an application access to one site
@@ -593,6 +609,7 @@
   min_entra_role: "SharePoint Administrator or higher, and target site membership"
   notes: "Separate high-privilege grant operation. Consent Sites.Selected to the consuming app, grant it a site role here, then acquire its token. Do not give the consuming app Sites.FullControl.All merely to use its selected access."
   learn_url: "https://learn.microsoft.com/en-us/graph/api/site-post-permissions?view=graph-rest-1.0"
+  additional_learn_url: "https://learn.microsoft.com/en-us/graph/permissions-selected-overview"
   verified: true
   last_checked: "2026-12-16"
 - category: Mail/Calendar

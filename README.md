@@ -36,14 +36,32 @@ module and investigate any remaining mismatch; validation deliberately fails
 on unknown permission names instead of guessing. Unverified or stale rows
 produce warnings.
 
-As of 2026-12-16, module version 2.42.0 does not recognize several permissions
-listed in current Microsoft Learn tables, including `User.Create` and
-`LicenseAssignment.Read.All`. Consequently, the strict validator and deployment
-workflow fail with that catalog; do not replace documented scopes merely to
-make the check pass.
+Microsoft.Graph.Authentication 2.42.0 does not include 22 permission/access-type
+pairs that Microsoft Learn currently documents. Do not replace documented scopes
+to work around this difference. The Pages workflow prefers a live Graph
+permission catalog using GitHub OIDC. Until that is configured, it runs the
+strict offline check and deliberately fails if its local catalog is stale.
 
-With an approved Graph connection, refresh the live catalog before running the
-same exact-match checks:
+### Configure credential-free GitHub OIDC validation
+
+1. In Microsoft Entra, register an app for this repository and add a federated
+   credential with issuer `https://token.actions.githubusercontent.com`,
+   subject `repo:therealtadda/mgGraphLeastPrivGuide:ref:refs/heads/main`, and
+   audience `api://AzureADTokenExchange`. No client secret or Azure subscription
+   is needed.
+2. Add the Microsoft Graph **application** permission `Application.Read.All`
+   to this app registration and have an administrator grant tenant consent.
+   This is used only to read the Microsoft Graph service principal's current
+   permission catalog.
+3. Add repository Actions secrets named `AZURE_CLIENT_ID` (the app's
+   application/client ID) and `AZURE_TENANT_ID` (the tenant ID). Do not put
+   credentials in the workflow or share them in an issue or pull request.
+4. Run the workflow from `main`. With these secrets present it signs in with
+   GitHub OIDC, refreshes the Graph catalog, and runs the same exact-match
+   checks before deployment. Without these secrets, the offline validation
+   remains strict and reports the stale-catalog mismatch.
+
+The local `-Online` option also requires an already authorized Graph context:
 
 ```powershell
 Connect-MgGraph -Scopes 'Application.Read.All' -ContextScope Process -NoWelcome
@@ -53,14 +71,13 @@ Disconnect-MgGraph
 
 The catalog refresh reads Microsoft's Graph service principal via the
 [list service principals API](https://learn.microsoft.com/en-us/graph/api/serviceprincipal-list).
-This command does not grant application permissions. Use an already authorized
-connection where possible; the Pages workflow remains credential-free.
+This command does not grant application permissions.
 
 ## Publish with GitHub Pages
 
-In the repository, open **Settings > Pages** and select **GitHub Actions** as
-the source. A push to `main` or a manual run of the Pages workflow validates,
-builds, and deploys the site. `_config.yml` uses the project-site base path
+The repository is configured to use the Pages workflow. A push to `main` or
+a manual run from `main` validates, builds, and deploys the site. The initial
+deployment waits for strict scope validation to pass. `_config.yml` uses the project-site base path
 `/mgGraphLeastPrivGuide`; change it if publishing from a differently named
 repository or a custom-domain root.
 
