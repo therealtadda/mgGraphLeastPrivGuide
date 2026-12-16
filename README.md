@@ -21,6 +21,13 @@ GitHub Pages gem provides Jekyll and the remote-theme plugin. Network access is
 needed to fetch the theme. Use `bundle exec jekyll build --baseurl
 /mgGraphLeastPrivGuide` to generate `_site`.
 
+## Display themes
+
+Use the **Color theme** selector on any page to choose **Light**, **Dark**, or
+**Follow your system**. The choice is saved in this browser only; system mode
+updates when the operating system preference changes. A `scoutTheme=light` or
+`scoutTheme=dark` URL parameter temporarily overrides the saved choice.
+
 ## Validate scope data
 
 ```powershell

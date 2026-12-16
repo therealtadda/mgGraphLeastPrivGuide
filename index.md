@@ -12,6 +12,28 @@ granting consent. An **AND** means every listed permission is needed; **OR**
 separates alternative sets. A delegated permission does not replace the signed-in
 user's role or access to the target resource.
 
+{% assign categories = site.data.scopes | group_by: 'category' %}
+<div id="scope-section-nav-inline">
+  <nav id="scope-section-nav" class="scope-section-nav" aria-label="Cheat sheet sections">
+    <details open>
+      <summary>Jump to a section</summary>
+      <ul>
+        <li><a href="#quick-start">Quick start</a></li>
+        <li><a href="#connection-patterns">Connection patterns</a></li>
+        <li>
+          <a href="#task-reference">Task reference</a>
+          <ul>
+            {% for category in categories %}
+            <li><a href="#scope-category-{{ forloop.index }}">{{ category.name | escape }}</a></li>
+            {% endfor %}
+          </ul>
+        </li>
+        <li><a href="#scopes-to-avoid--prefer-instead">Scopes to avoid</a></li>
+      </ul>
+    </details>
+  </nav>
+</div>
+
 ## Quick start
 
 ```powershell
