@@ -49,6 +49,10 @@ target, or cloud. A **Needs verification** row is not a recommendation to grant
 its scopes. The scope names under broader options may apply only to one access
 type or scenario; consult the linked page for the complete conditions.
 
+See [Conditional Access rollout planning]({{ '/concepts/' | relative_url }}#plan-a-conditional-access-rollout)
+and [Purview tool and role boundaries]({{ '/concepts/' | relative_url }}#purview-graph-versus-compliance-powershell)
+for tasks that span more than one permission or service.
+
 {% include scope-table.html %}
 
 ## Scopes to avoid / prefer instead
