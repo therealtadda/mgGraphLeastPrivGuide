@@ -1,0 +1,622 @@
+- category: Users
+  task: Get one user (basic profile)
+  cmdlet: "Get-MgUser -UserId $userId -Property Id,DisplayName,UserPrincipalName"
+  http: "GET /users/{id}"
+  delegated_least: [User.ReadBasic.All]
+  application_least: [User.Read.All]
+  higher_privileged: [User.ReadWrite.All, Directory.Read.All, Directory.ReadWrite.All]
+  min_entra_role: "Default member permissions; guest restrictions apply"
+  notes: "The endpoint table's User.Read covers only the signed-in user; User.ReadBasic.All is for basic profiles of other users. Additional properties can require additional permissions."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/user-get?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Users
+  task: List users with basic properties
+  cmdlet: "Get-MgUser -All -Property Id,DisplayName,UserPrincipalName"
+  http: "GET /users"
+  delegated_least: [User.ReadBasic.All]
+  application_least: [User.Read.All]
+  higher_privileged: [User.ReadWrite.All, Directory.Read.All, Directory.ReadWrite.All]
+  min_entra_role: "Default member permissions; guests cannot list users"
+  notes: "Select only basic profile properties; other properties can require additional permissions."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/user-list?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Users
+  task: Find unlicensed users
+  cmdlet: "Get-MgUser -All -Filter 'assignedLicenses/$count eq 0' -ConsistencyLevel eventual -CountVariable count -Property Id,DisplayName,AssignedLicenses"
+  http: "GET /users"
+  delegated_least: [User.Read.All]
+  application_least: [User.Read.All]
+  higher_privileged: [User.ReadWrite.All, Directory.Read.All, Directory.ReadWrite.All]
+  min_entra_role: "Default member permissions; guests cannot list users"
+  notes: "Uses an advanced query with eventual consistency. TODO: Confirm the least permission for assignedLicenses specifically against the property reference."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/user-list?view=graph-rest-1.0"
+  verified: false
+  last_checked: "2026-12-16"
+- category: Users
+  task: Create a user
+  cmdlet: "New-MgUser -BodyParameter $user"
+  http: "POST /users"
+  delegated_least: [User.Create]
+  application_least: [User.Create]
+  higher_privileged: [User.ReadWrite.All, Directory.ReadWrite.All]
+  min_entra_role: "User Administrator; see target and tenant restrictions"
+  notes: "The request body must contain the required user properties. Additional properties may need extra permissions."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/user-post-users?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Users
+  task: Update a user's basic properties
+  cmdlet: "Update-MgUser -UserId $userId -City 'Seattle'"
+  http: "PATCH /users/{id}"
+  delegated_least: [User.ReadUpdate.All]
+  application_least: [User.ReadUpdate.All]
+  higher_privileged: [User.ReadWrite.All, Directory.ReadWrite.All]
+  min_entra_role: "User Administrator for another user; property and target restrictions apply"
+  notes: "Sensitive properties have their own permissions and role requirements."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/user-update?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Users
+  task: Disable a user's sign-in
+  cmdlet: "Update-MgUser -UserId $userId -AccountEnabled:$false"
+  http: "PATCH /users/{id}"
+  delegated_least: [User.EnableDisableAccount.All, User.Read.All]
+  application_least: [User.EnableDisableAccount.All, User.Read.All]
+  higher_privileged: [User.ReadWrite.All, Directory.ReadWrite.All]
+  min_entra_role: "User Administrator for nonadministrators"
+  notes: "Both permissions are required. Privileged administrator targets require a higher role; Privileged Authentication Administrator can manage all administrators."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/user-update?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Users
+  task: Revoke a user's sign-in sessions
+  cmdlet: "Revoke-MgUserSignInSession -UserId $userId"
+  http: "POST /users/{id}/revokeSignInSessions"
+  delegated_least: [User.RevokeSessions.All]
+  application_least: [User.RevokeSessions.All]
+  higher_privileged: [User.ReadWrite.All, Directory.ReadWrite.All]
+  min_entra_role: "TODO: Confirm the least role for another user and privileged targets"
+  notes: "TODO: The API page does not specify the minimum delegated role. Revocation may take a few minutes and does not revoke sessions for external users in their home tenant."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/user-revokesigninsessions?view=graph-rest-1.0"
+  verified: false
+  last_checked: "2026-12-16"
+- category: Users
+  task: Delete a user
+  cmdlet: "Remove-MgUser -UserId $userId"
+  http: "DELETE /users/{id}"
+  delegated_least: [User.ReadWrite.All]
+  application_least: [User.ReadWrite.All]
+  higher_privileged: []
+  min_entra_role: "User Administrator for nonadministrators"
+  notes: "Privileged administrator targets require Privileged Authentication Administrator."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/user-delete?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Users
+  task: Restore a deleted user
+  cmdlet: "Restore-MgDirectoryDeletedItem -DirectoryObjectId $userId"
+  http: "POST /directory/deletedItems/{id}/restore"
+  delegated_least: [User.DeleteRestore.All]
+  application_least: [User.DeleteRestore.All]
+  higher_privileged: []
+  min_entra_role: "Authentication Administrator or User Administrator; target restrictions apply"
+  notes: "Restoring privileged administrators requires an appropriate higher role."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/directory-deleteditems-restore?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Users
+  task: Reset a user's password
+  cmdlet: "Update-MgUser -UserId $userId -PasswordProfile $passwordProfile"
+  http: "PATCH /users/{id}"
+  delegated_least: [User-PasswordProfile.ReadWrite.All]
+  application_least: [User-PasswordProfile.ReadWrite.All]
+  higher_privileged: [User.ReadWrite.All, Directory.ReadWrite.All]
+  min_entra_role: "User Administrator for nonadministrators"
+  notes: "App-only password resets also require the service principal to hold at least User Administrator. Privileged administrator targets can require Privileged Authentication Administrator. Use secure password handling."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/user-update?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Licensing
+  task: List subscribed SKUs
+  cmdlet: "Get-MgSubscribedSku -All"
+  http: "GET /subscribedSkus"
+  delegated_least: [LicenseAssignment.Read.All]
+  application_least: [LicenseAssignment.Read.All]
+  higher_privileged: [Organization.Read.All, Directory.Read.All, Directory.ReadWrite.All]
+  min_entra_role: "Directory Readers"
+  notes: "The current endpoint table lists LicenseAssignment.Read.All as least privileged, rather than Organization.Read.All."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/subscribedsku-list?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Licensing
+  task: Assign or remove a user license
+  cmdlet: "Set-MgUserLicense -UserId $userId -AddLicenses $addLicenses -RemoveLicenses $removeLicenses"
+  http: "POST /users/{id}/assignLicense"
+  delegated_least: [LicenseAssignment.ReadWrite.All]
+  application_least: [LicenseAssignment.ReadWrite.All]
+  higher_privileged: [User.ReadWrite.All, Directory.ReadWrite.All]
+  min_entra_role: "License Administrator"
+  notes: "Use empty arrays for the operation not needed. Group-inherited assignments require managing the group assignment."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/user-assignlicense?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Licensing
+  task: List a user's license details
+  cmdlet: "Get-MgUserLicenseDetail -UserId $userId"
+  http: "GET /users/{id}/licenseDetails"
+  delegated_least: [LicenseAssignment.Read.All]
+  application_least: []
+  application_status: unsupported
+  higher_privileged: [User.Read.All, Directory.Read.All]
+  min_entra_role: "Guest Inviter or Directory Readers"
+  notes: "The endpoint does not support application permissions."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/user-list-licensedetails?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Groups
+  task: List groups
+  cmdlet: "Get-MgGroup -All -Property Id,DisplayName"
+  http: "GET /groups"
+  delegated_least: []
+  delegated_status: unknown
+  application_least: []
+  application_status: unknown
+  higher_privileged: [Group.Read.All, Group.ReadWrite.All, Directory.ReadWrite.All]
+  min_entra_role: "Default member access; hidden groups have additional requirements"
+  notes: "TODO: The current Learn table unexpectedly lists Group-NestingSupport.ReadWrite.All as least; confirm the appropriate read-only permission before use."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/group-list?view=graph-rest-1.0"
+  verified: false
+  last_checked: "2026-12-16"
+- category: Groups
+  task: List group members
+  cmdlet: "Get-MgGroupMember -GroupId $groupId -All"
+  http: "GET /groups/{id}/members"
+  delegated_least: [GroupMember.ReadBasic.All]
+  application_least: [GroupMember.ReadBasic.All]
+  higher_privileged: [GroupMember.Read.All, Group.Read.All, Group.ReadWrite.All, Directory.Read.All]
+  min_entra_role: "Directory Readers; hidden membership requires a supported role and Member.Read.Hidden"
+  notes: "Objects without permission to read their resource type can have limited properties. The v1.0 endpoint has a known service-principal listing issue."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/group-list-members?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Groups
+  task: Create a group
+  cmdlet: "New-MgGroup -BodyParameter $group"
+  http: "POST /groups"
+  delegated_least: [Group.ReadWrite.All]
+  application_least: [Group.Create]
+  higher_privileged: [Directory.ReadWrite.All]
+  min_entra_role: "Group creation policy and target type apply"
+  notes: "Creating a group with owners or members can require additional permissions; app-only groups should have an owner."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/group-post-groups?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Groups
+  task: Add a user member
+  cmdlet: "New-MgGroupMemberByRef -GroupId $groupId -BodyParameter $reference"
+  http: "POST /groups/{id}/members/$ref"
+  delegated_least: [GroupMember.ReadWrite.All]
+  application_least: [GroupMember.ReadWrite.All]
+  higher_privileged: [Group.ReadWrite.All, Directory.ReadWrite.All]
+  min_entra_role: "Groups Administrator for ordinary groups"
+  notes: "Other member object types require extra permissions. Role-assignable groups also require RoleManagement.ReadWrite.Directory and Privileged Role Administrator."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/group-post-members?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Groups
+  task: Remove a group member
+  cmdlet: "Remove-MgGroupMemberByRef -GroupId $groupId -DirectoryObjectId $memberId"
+  http: "DELETE /groups/{id}/members/{id}/$ref"
+  delegated_least: [GroupMember.ReadWrite.All]
+  application_least: [GroupMember.ReadWrite.All]
+  higher_privileged: [Group.ReadWrite.All, Directory.ReadWrite.All]
+  min_entra_role: "Groups Administrator for ordinary groups"
+  notes: "Keep the ByRef cmdlet: deleting the object itself is different. Role-assignable groups require RoleManagement.ReadWrite.Directory and Privileged Role Administrator."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/group-delete-members?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Groups
+  task: Add a group owner
+  cmdlet: "New-MgGroupOwnerByRef -GroupId $groupId -BodyParameter $reference"
+  http: "POST /groups/{id}/owners/$ref"
+  delegated_least: [Group.ReadWrite.All]
+  application_least: [Group.ReadWrite.All]
+  higher_privileged: [Directory.ReadWrite.All]
+  min_entra_role: "Groups Administrator; role-assignable group restrictions apply"
+  notes: "Owner object type and role-assignable groups can impose additional requirements."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/group-post-owners?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Groups
+  task: Remove a group owner
+  cmdlet: "Remove-MgGroupOwnerByRef -GroupId $groupId -DirectoryObjectId $ownerId"
+  http: "DELETE /groups/{id}/owners/{id}/$ref"
+  delegated_least: [Group.ReadWrite.All]
+  application_least: [Group.ReadWrite.All]
+  higher_privileged: [Directory.ReadWrite.All]
+  min_entra_role: "Groups Administrator; role-assignable group restrictions apply"
+  notes: "Use the ByRef cmdlet; role-assignable group restrictions apply."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/group-delete-owners?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Roles
+  task: List directory role assignments
+  cmdlet: "Get-MgRoleManagementDirectoryRoleAssignment -All"
+  http: "GET /roleManagement/directory/roleAssignments"
+  delegated_least: [RoleManagement.Read.Directory]
+  application_least: [RoleManagement.Read.Directory]
+  higher_privileged: [RoleManagement.ReadWrite.Directory, Directory.Read.All, Directory.ReadWrite.All]
+  min_entra_role: "Directory Readers"
+  notes: "This row covers Microsoft Entra directory roles, not entitlement-management roles."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/rbacapplication-list-roleassignments?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Roles
+  task: Assign a directory role
+  cmdlet: "New-MgRoleManagementDirectoryRoleAssignment -BodyParameter $assignment"
+  http: "POST /roleManagement/directory/roleAssignments"
+  delegated_least: [RoleManagement.ReadWrite.Directory]
+  application_least: [RoleManagement.ReadWrite.Directory]
+  higher_privileged: []
+  min_entra_role: "Privileged Role Administrator"
+  notes: "High risk: role assignments can grant broad administrative control. Scope the assignment and protect the granting identity."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/rbacapplication-post-roleassignments?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Roles
+  task: List PIM role eligibility
+  cmdlet: "Get-MgRoleManagementDirectoryRoleEligibilitySchedule -All"
+  http: "GET /roleManagement/directory/roleEligibilitySchedules"
+  delegated_least: [RoleEligibilitySchedule.Read.Directory]
+  application_least: [RoleEligibilitySchedule.Read.Directory]
+  higher_privileged: [RoleManagement.Read.Directory, RoleManagement.ReadWrite.Directory]
+  min_entra_role: "Security Reader or Global Reader"
+  notes: "PIM and role-management features can require appropriate licensing."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/rbacapplication-list-roleeligibilityschedules?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Auth methods/MFA
+  task: List another user's authentication methods
+  cmdlet: "Get-MgUserAuthenticationMethod -UserId $userId"
+  http: "GET /users/{id}/authentication/methods"
+  delegated_least: [UserAuthenticationMethod.Read.All]
+  application_least: [UserAuthenticationMethod.Read.All]
+  higher_privileged: [UserAuthenticationMethod.ReadWrite.All]
+  min_entra_role: "Authentication Administrator or Global Reader"
+  notes: "The endpoint has a different permission table for the signed-in user's own methods."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/authentication-list-methods?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Auth methods/MFA
+  task: View MFA registration details
+  cmdlet: "Get-MgReportAuthenticationMethodUserRegistrationDetail -All"
+  http: "GET /reports/authenticationMethods/userRegistrationDetails"
+  delegated_least: [AuditLog.Read.All]
+  application_least: [AuditLog.Read.All]
+  higher_privileged: []
+  min_entra_role: "Reports Reader"
+  notes: "Registration reporting may require Microsoft Entra licensing."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/authenticationmethodsroot-list-userregistrationdetails?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Auth methods/MFA
+  task: Create a Temporary Access Pass
+  cmdlet: "New-MgUserAuthenticationTemporaryAccessPassMethod -UserId $userId -BodyParameter $pass"
+  http: "POST /users/{id}/authentication/temporaryAccessPassMethods"
+  delegated_least: []
+  delegated_status: unknown
+  application_least: []
+  application_status: unknown
+  higher_privileged: [UserAuthenticationMethod.ReadWrite.All]
+  min_entra_role: "Authentication Administrator; privileged targets may require a higher role"
+  notes: "TODO: The current endpoint table lists read-only TAP scopes as least for a create operation; confirm with Microsoft before granting consent."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/authentication-post-temporaryaccesspassmethods?view=graph-rest-1.0"
+  verified: false
+  last_checked: "2026-12-16"
+- category: Auth methods/MFA
+  task: Remove another user's phone authentication method
+  cmdlet: "Remove-MgUserAuthenticationPhoneMethod -UserId $userId -PhoneAuthenticationMethodId $methodId"
+  http: "DELETE /users/{id}/authentication/phoneMethods/{id}"
+  delegated_least: [UserAuthMethod-Phone.ReadWrite.All]
+  application_least: [UserAuthenticationMethod.ReadWrite.All]
+  higher_privileged: [UserAuthenticationMethod.ReadWrite.All]
+  min_entra_role: "Authentication Administrator; privileged targets may require a higher role"
+  notes: "The delegated permission listed first on Learn is for the signed-in user only. TODO: Confirm whether the phone-specific application permission is sufficient; Learn ranks the broader app permission first. A default MFA phone method cannot be deleted until the user changes their default."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/phoneauthenticationmethod-delete?view=graph-rest-1.0"
+  verified: false
+  last_checked: "2026-12-16"
+- category: Sign-in & audit logs
+  task: List sign-in logs
+  cmdlet: "Get-MgAuditLogSignIn -All"
+  http: "GET /auditLogs/signIns"
+  delegated_least: [AuditLog.Read.All]
+  application_least: [AuditLog.Read.All]
+  higher_privileged: []
+  min_entra_role: "Reports Reader"
+  notes: "Availability and retention depend on licensing. Applied Conditional Access details require an additional policy permission such as Policy.Read.All or Policy.Read.ConditionalAccess; delegated callers also need a role allowed to read Conditional Access data, such as Security Reader."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/signin-list?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Sign-in & audit logs
+  task: List directory audit logs
+  cmdlet: "Get-MgAuditLogDirectoryAudit -All"
+  http: "GET /auditLogs/directoryAudits"
+  delegated_least: [AuditLog.Read.All]
+  application_least: [AuditLog.Read.All]
+  higher_privileged: [Directory.Read.All]
+  min_entra_role: "Reports Reader"
+  notes: "Retention and available data depend on tenant licensing."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/directoryaudit-list?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Identity Protection
+  task: List risky users
+  cmdlet: "Get-MgRiskyUser -All"
+  http: "GET /identityProtection/riskyUsers"
+  delegated_least: [IdentityRiskyUser.Read.All]
+  application_least: [IdentityRiskyUser.Read.All]
+  higher_privileged: []
+  min_entra_role: "Security Reader"
+  notes: "Identity Protection data and details depend on licensing."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/riskyuser-list?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Identity Protection
+  task: Dismiss risky users
+  cmdlet: "Invoke-MgDismissRiskyUser -UserIds @($userId)"
+  http: "POST /identityProtection/riskyUsers/dismiss"
+  delegated_least: [IdentityRiskyUser.ReadWrite.All]
+  application_least: [IdentityRiskyUser.ReadWrite.All]
+  higher_privileged: []
+  min_entra_role: "Security Administrator"
+  notes: "Dismissal changes risk state; confirm the investigation and authorization before acting."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/riskyuser-dismiss?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Identity Protection
+  task: List risk detections
+  cmdlet: "Get-MgRiskDetection -All"
+  http: "GET /identityProtection/riskDetections"
+  delegated_least: [IdentityRiskEvent.Read.All]
+  application_least: [IdentityRiskEvent.Read.All]
+  higher_privileged: []
+  min_entra_role: "Security Reader"
+  notes: "Identity Protection data and details depend on licensing."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/riskdetection-list?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Conditional Access
+  task: List Conditional Access policies
+  cmdlet: "Get-MgIdentityConditionalAccessPolicy -All"
+  http: "GET /identity/conditionalAccess/policies"
+  delegated_least: [Policy.Read.All]
+  application_least: [Policy.Read.All]
+  higher_privileged: []
+  min_entra_role: "Security Reader or Conditional Access Administrator"
+  notes: "Conditional Access features require appropriate licensing."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/conditionalaccessroot-list-policies?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Conditional Access
+  task: Create a Conditional Access policy
+  cmdlet: "New-MgIdentityConditionalAccessPolicy -BodyParameter $policy"
+  http: "POST /identity/conditionalAccess/policies"
+  delegated_least: [Policy.Read.All, Policy.ReadWrite.ConditionalAccess]
+  application_least: [Policy.Read.All, Policy.ReadWrite.ConditionalAccess]
+  delegated_alternatives: [[Application.Read.All, Policy.ReadWrite.ConditionalAccess]]
+  application_alternatives: [[Application.Read.All, Policy.ReadWrite.ConditionalAccess]]
+  higher_privileged: [Application.Read.All]
+  min_entra_role: "Conditional Access Administrator"
+  notes: "Both scopes are required. Application.Read.All is an alternative to Policy.Read.All only when combined with Policy.ReadWrite.ConditionalAccess. Learn documents a known issue that can require additional consent. Prefer report-only and verify exclusions before enabling."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/conditionalaccessroot-post-policies?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Conditional Access
+  task: Update a Conditional Access policy
+  cmdlet: "Update-MgIdentityConditionalAccessPolicy -ConditionalAccessPolicyId $policyId -BodyParameter $changes"
+  http: "PATCH /identity/conditionalAccess/policies/{id}"
+  delegated_least: [Policy.Read.All, Policy.ReadWrite.ConditionalAccess]
+  application_least: [Policy.Read.All, Policy.ReadWrite.ConditionalAccess]
+  delegated_alternatives: [[Application.Read.All, Policy.ReadWrite.ConditionalAccess]]
+  application_alternatives: [[Application.Read.All, Policy.ReadWrite.ConditionalAccess]]
+  higher_privileged: [Application.Read.All]
+  min_entra_role: "Conditional Access Administrator"
+  notes: "Both scopes are required. Application.Read.All is an alternative to Policy.Read.All only when combined with Policy.ReadWrite.ConditionalAccess. Learn documents a known issue that can require additional consent."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/conditionalaccesspolicy-update?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Apps & service principals
+  task: List app registrations
+  cmdlet: "Get-MgApplication -All"
+  http: "GET /applications"
+  delegated_least: [Application.Read.All]
+  application_least: [Application.Read.All]
+  higher_privileged: [Application.ReadWrite.All, Directory.Read.All, Directory.ReadWrite.All]
+  min_entra_role: "Directory Readers for standard properties"
+  notes: "Additional properties may require more permissions."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/application-list?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Apps & service principals
+  task: List service principals
+  cmdlet: "Get-MgServicePrincipal -All"
+  http: "GET /servicePrincipals"
+  delegated_least: [Application.Read.All]
+  application_least: [Application.Read.All]
+  higher_privileged: [Application.ReadWrite.All, Directory.Read.All, Directory.ReadWrite.All]
+  min_entra_role: "Directory Readers for standard properties"
+  notes: "Additional properties may require more permissions."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/serviceprincipal-list?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Apps & service principals
+  task: Update an owned application's basic properties
+  cmdlet: "Update-MgApplication -ApplicationId $applicationObjectId -Description 'Updated description'"
+  http: "PATCH /applications/{id}"
+  delegated_least: [Application.ReadWrite.All]
+  application_least: [Application.ReadWrite.OwnedBy]
+  higher_privileged: [Application.ReadWrite.All]
+  min_entra_role: "Application owner or a supported application administrator role"
+  notes: "The app-only identity must own the target application. Some properties require additional permissions or roles."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/application-update?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Apps & service principals
+  task: Grant an application role
+  cmdlet: "New-MgServicePrincipalAppRoleAssignedTo -ServicePrincipalId $resourceServicePrincipalId -BodyParameter $assignment"
+  http: "POST /servicePrincipals/{id}/appRoleAssignedTo"
+  delegated_least: [AppRoleAssignment.ReadWrite.All, Application.Read.All]
+  application_least: [AppRoleAssignment.ReadWrite.All, Application.Read.All]
+  higher_privileged: [Directory.Read.All, Application.ReadWrite.All]
+  min_entra_role: "Privileged Role Administrator for Microsoft Graph app roles"
+  notes: "High risk: grants application permissions. Both least scopes are required; role requirements depend on the resource."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/serviceprincipal-post-approleassignedto?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Apps & service principals
+  task: Find app credentials expiring soon
+  cmdlet: "Get-MgApplication -All -Property Id,DisplayName,PasswordCredentials,KeyCredentials | Where-Object { @($_.PasswordCredentials + $_.KeyCredentials | Where-Object { $_.EndDateTime -lt (Get-Date).AddDays(30) -and $_.EndDateTime -gt (Get-Date) }).Count -gt 0 }"
+  http: "GET /applications"
+  delegated_least: [Application.Read.All]
+  application_least: [Application.Read.All]
+  higher_privileged: [Application.ReadWrite.All, Directory.Read.All, Directory.ReadWrite.All]
+  min_entra_role: "Directory Readers for standard properties"
+  notes: "Checks app registrations, not service-principal credentials; selecting keyCredentials is subject to endpoint throttling."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/application-list?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Devices/Intune
+  task: List Microsoft Entra devices
+  cmdlet: "Get-MgDevice -All"
+  http: "GET /devices"
+  delegated_least: [Device.Read.All]
+  application_least: [Device.Read.All]
+  higher_privileged: [Directory.Read.All, Directory.ReadWrite.All]
+  min_entra_role: "Directory Readers"
+  notes: "This lists directory devices, not Intune managed device records."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/device-list?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Devices/Intune
+  task: List Intune managed devices
+  cmdlet: "Get-MgDeviceManagementManagedDevice -All"
+  http: "GET /deviceManagement/managedDevices"
+  delegated_least: [DeviceManagementManagedDevices.Read.All]
+  application_least: [DeviceManagementManagedDevices.Read.All]
+  higher_privileged: [DeviceManagementManagedDevices.ReadWrite.All]
+  min_entra_role: "Intune RBAC assignment required"
+  notes: "An active Intune license and applicable Intune RBAC permissions are required."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/intune-devices-manageddevice-list?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Devices/Intune
+  task: Sync an Intune managed device
+  cmdlet: "Sync-MgDeviceManagementManagedDevice -ManagedDeviceId $managedDeviceId"
+  http: "POST /deviceManagement/managedDevices/{id}/syncDevice"
+  delegated_least: [DeviceManagementManagedDevices.PrivilegedOperations.All]
+  application_least: [DeviceManagementManagedDevices.PrivilegedOperations.All]
+  higher_privileged: []
+  min_entra_role: "Intune RBAC assignment required"
+  notes: "The endpoint lists the privileged operations scope even for sync. Intune licensing and RBAC apply."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/intune-devices-manageddevice-syncdevice?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Devices/Intune
+  task: Retire an Intune managed device
+  cmdlet: "Invoke-MgRetireDeviceManagementManagedDevice -ManagedDeviceId $managedDeviceId"
+  http: "POST /deviceManagement/managedDevices/{id}/retire"
+  delegated_least: [DeviceManagementManagedDevices.PrivilegedOperations.All]
+  application_least: [DeviceManagementManagedDevices.PrivilegedOperations.All]
+  higher_privileged: []
+  min_entra_role: "Intune RBAC assignment required"
+  notes: "Destructive administrative action; verify the target and Intune RBAC."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/intune-devices-manageddevice-retire?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Devices/Intune
+  task: Wipe an Intune managed device
+  cmdlet: "Clear-MgDeviceManagementManagedDevice -ManagedDeviceId $managedDeviceId"
+  http: "POST /deviceManagement/managedDevices/{id}/wipe"
+  delegated_least: [DeviceManagementManagedDevices.PrivilegedOperations.All]
+  application_least: [DeviceManagementManagedDevices.PrivilegedOperations.All]
+  higher_privileged: []
+  min_entra_role: "Intune RBAC assignment required"
+  notes: "Destructive action; verify the target, options, authorization and recovery plan."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/intune-devices-manageddevice-wipe?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Devices/Intune
+  task: Remotely lock an Intune device
+  cmdlet: "Lock-MgDeviceManagementManagedDeviceRemote -ManagedDeviceId $managedDeviceId"
+  http: "POST /deviceManagement/managedDevices/{id}/remoteLock"
+  delegated_least: [DeviceManagementManagedDevices.PrivilegedOperations.All]
+  application_least: [DeviceManagementManagedDevices.PrivilegedOperations.All]
+  higher_privileged: []
+  min_entra_role: "Intune RBAC assignment required"
+  notes: "Intune licensing, RBAC and device platform support apply."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/intune-devices-manageddevice-remotelock?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Reports
+  task: Download email usage detail
+  cmdlet: "Get-MgReportEmailActivityUserDetail -Period D7 -OutFile 'email-activity.csv'"
+  http: "GET /reports/getEmailActivityUserDetail(period='D7')"
+  delegated_least: [Reports.Read.All]
+  application_least: [Reports.Read.All]
+  higher_privileged: []
+  min_entra_role: "Reports Reader"
+  notes: "Reports can contain sensitive usage data; tenant report privacy settings may obscure identifiers."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/reportroot-getemailactivityuserdetail?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: SharePoint/Sites
+  task: Read a site's metadata
+  cmdlet: "Get-MgSite -SiteId $siteId"
+  http: "GET /sites/{id}"
+  delegated_least: [Sites.Read.All]
+  application_least: [Sites.Read.All]
+  higher_privileged: [Sites.ReadWrite.All]
+  min_entra_role: "Signed-in user's SharePoint access applies"
+  notes: "The endpoint table lists Sites.Read.All. For selected-site access, see the separate site-grant row and Microsoft Learn's Selected permissions overview; TODO: verify Sites.Selected for this exact endpoint before treating it as a substitute."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/site-get?view=graph-rest-1.0"
+  verified: false
+  last_checked: "2026-12-16"
+- category: SharePoint/Sites
+  task: Grant an application access to one site
+  cmdlet: "New-MgSitePermission -SiteId $siteId -BodyParameter $permission"
+  http: "POST /sites/{id}/permissions"
+  delegated_least: [Sites.FullControl.All]
+  application_least: [Sites.FullControl.All]
+  higher_privileged: []
+  min_entra_role: "SharePoint Administrator or higher, and target site membership"
+  notes: "Separate high-privilege grant operation. Consent Sites.Selected to the consuming app, grant it a site role here, then acquire its token. Do not give the consuming app Sites.FullControl.All merely to use its selected access."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/site-post-permissions?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Mail/Calendar
+  task: List message metadata (own mailbox when delegated)
+  cmdlet: "Get-MgUserMessage -UserId $userId -Top 25 -Property Id,Subject,ReceivedDateTime"
+  http: "GET /users/{id}/messages"
+  delegated_least: [Mail.ReadBasic]
+  application_least: [Mail.ReadBasic.All]
+  higher_privileged: [Mail.Read, Mail.ReadWrite]
+  min_entra_role: "Signed-in user's own mailbox; no administrator role required"
+  notes: "Use the signed-in user's ID for delegated access. Access to another user's shared mailbox requires suitable sharing and delegated permissions. Basic permission excludes bodies and attachments; mailbox access policies can constrain app-only access."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/user-list-messages?view=graph-rest-1.0"
+  verified: true
+  last_checked: "2026-12-16"
+- category: Mail/Calendar
+  task: List basic calendar events (own calendar when delegated)
+  cmdlet: "Get-MgUserEvent -UserId $userId -Top 25"
+  http: "GET /users/{id}/events"
+  delegated_least: [Calendars.ReadBasic]
+  application_least: []
+  application_status: unknown
+  higher_privileged: [Calendars.Read, Calendars.ReadWrite]
+  min_entra_role: "Signed-in user's own calendar; no administrator role required"
+  notes: "Use the signed-in user's ID for delegated access. Basic permission excludes some event properties. TODO: The API lists Calendars.ReadBasic for both modes, but the permission catalog has that name only for delegated access and lists Calendars.ReadBasic.All for app-only access. Confirm the endpoint's app-only minimum."
+  learn_url: "https://learn.microsoft.com/en-us/graph/api/user-list-events?view=graph-rest-1.0"
+  verified: false
+  last_checked: "2026-12-16"

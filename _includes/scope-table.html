@@ -1,0 +1,67 @@
+{% assign risk_scopes = 'Directory.ReadWrite.All,RoleManagement.ReadWrite.Directory,AppRoleAssignment.ReadWrite.All,Application.ReadWrite.All' | split: ',' %}
+{% assign categories = site.data.scopes | group_by: 'category' %}
+<div class="scope-controls">
+  <label for="scope-filter"><strong>Filter tasks, commands, scopes, or categories</strong></label>
+  <input class="scope-filter" id="scope-filter" type="search" autocomplete="off" placeholder="For example: User.Read.All">
+  <p class="filter-status" id="filter-status" role="status" aria-live="polite">{{ site.data.scopes.size }} tasks</p>
+  <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+</div>
+<noscript><p>All tasks are shown. Filtering and copy buttons require JavaScript.</p></noscript>
+{% for category in categories %}
+<section class="scope-category" data-category="{{ category.name | escape }}">
+  <h3 id="scope-category-{{ forloop.index }}">{{ category.name | escape }}</h3>
+  <div class="table-wrap" role="region" aria-labelledby="scope-category-{{ forloop.index }}" tabindex="0">
+    <table class="scope-table">
+      <caption>{{ category.name | escape }} tasks and permissions</caption>
+      <thead><tr><th scope="col">Task and command</th><th scope="col">Delegated: all required</th><th scope="col">Application: all required</th><th scope="col">Broader alternatives and notes</th></tr></thead>
+      <tbody>
+      {% for row in category.items %}
+        <tr class="scope-row">
+          <th scope="row">
+            {{ row.task | escape }}
+            {% unless row.verified %}<span class="unverified">Needs verification</span>{% endunless %}
+            <br><code>{{ row.cmdlet | escape }}</code>
+            <button type="button" class="copy-button" hidden data-copy="{{ row.cmdlet | escape }}" aria-label="Copy command for {{ row.task | escape }}">Copy command</button>
+            <div class="scope-meta">{{ row.http | escape }}</div>
+          </th>
+          {% assign modes = 'delegated,application' | split: ',' %}
+          {% for mode in modes %}
+            {% assign status_key = mode | append: '_status' %}
+            {% assign scopes_key = mode | append: '_least' %}
+            {% assign alternatives_key = mode | append: '_alternatives' %}
+            {% assign status = row[status_key] | default: 'supported' %}
+            {% assign scopes = row[scopes_key] %}
+            <td>
+              {% if status == 'unsupported' %}<strong>Not supported</strong>
+              {% elsif status == 'unknown' %}<strong>Unknown — verify first</strong>
+              {% else %}
+                {% for scope in scopes %}<code>{{ scope | escape }}</code>{% if risk_scopes contains scope %} <span class="risk-badge">High risk</span>{% endif %}{% unless forloop.last %} <strong>AND</strong> {% endunless %}{% endfor %}
+                {% capture scope_copy %}{% for scope in scopes %}'{{ scope }}'{% unless forloop.last %}, {% endunless %}{% endfor %}{% endcapture %}
+                <br><button type="button" class="copy-button" hidden data-copy="{{ scope_copy | escape }}" aria-label="Copy {{ mode }} scopes for {{ row.task | escape }}">Copy scopes</button>
+                {% for alternative in row[alternatives_key] %}
+                  <div><strong>OR</strong>
+                    {% for scope in alternative %}<code>{{ scope | escape }}</code>{% if risk_scopes contains scope %} <span class="risk-badge">High risk</span>{% endif %}{% unless forloop.last %} <strong>AND</strong> {% endunless %}{% endfor %}
+                    {% capture alt_copy %}{% for scope in alternative %}'{{ scope }}'{% unless forloop.last %}, {% endunless %}{% endfor %}{% endcapture %}
+                    <button type="button" class="copy-button" hidden data-copy="{{ alt_copy | escape }}" aria-label="Copy alternative {{ mode }} scopes for {{ row.task | escape }}">Copy alternative</button>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            </td>
+          {% endfor %}
+          <td>
+            {% if row.higher_privileged.size > 0 %}
+              <span class="scope-meta">Broader options (conditions may differ):</span><br>
+              {% for scope in row.higher_privileged %}<code>{{ scope | escape }}</code>{% if risk_scopes contains scope %} <span class="risk-badge">High risk</span>{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}<br>
+            {% endif %}
+            <strong>Delegated role:</strong> {{ row.min_entra_role | escape }}<br>
+            {{ row.notes | escape }}<br>
+            <a class="scope-source" href="{{ row.learn_url | escape }}">Microsoft Learn API reference</a>
+            <span class="scope-meta"> · checked {{ row.last_checked | escape }}</span>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endfor %}

@@ -1,0 +1,28 @@
+@page { size: landscape; margin: 0.45in; }
+html[data-theme="dark"] {
+  color-scheme: light;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-text: #242424;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-link: #0078d4;
+}
+body, .main-content, .main-content-wrap {
+  background: var(--cp-surface) !important;
+  color: var(--cp-text) !important;
+}
+.side-bar, .main-header, .site-footer, .scope-controls, .copy-button,
+.copy-status, .anchor-heading, .no-print { display: none !important; }
+.main, .main-content-wrap { margin: 0 !important; max-width: none !important; padding: 0 !important; }
+.main-content { max-width: none !important; font-size: 8pt; }
+.table-wrap { overflow: visible; }
+.scope-table { min-width: 0 !important; width: 100%; table-layout: fixed; }
+.scope-table td, .scope-table th { min-width: 0 !important; padding: 3pt !important; overflow-wrap: anywhere; }
+.scope-table tr { break-inside: avoid; }
+.scope-table thead { display: table-header-group; }
+.scope-category { break-inside: auto; }
+.main-content pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+a { text-decoration: underline; }
