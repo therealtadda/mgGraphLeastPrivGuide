@@ -1,0 +1,16 @@
+title: Microsoft Graph PowerShell – Least-Privilege Scopes Cheat Sheet
+description: A searchable reference for Microsoft Graph PowerShell permissions.
+remote_theme: just-the-docs/just-the-docs
+plugins:
+  - jekyll-remote-theme
+baseurl: "/mgGraphLeastPrivGuide"
+url: "https://therealtadda.github.io"
+search_enabled: false
+heading_anchors: true
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - scripts
+  - README.md
+  - vendor
+  - node_modules
