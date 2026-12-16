@@ -52,12 +52,12 @@ jobs:
             Disconnect-MgGraph -ErrorAction SilentlyContinue
             Remove-Variable accessToken
           }
-      - name: Validate using the installed offline catalog
+      - name: Validate against the offline SDK and Microsoft Learn
         if: env.AZURE_CLIENT_ID == '' || env.AZURE_TENANT_ID == ''
         shell: pwsh
         run: |
           ./scripts/Test-ScopeData.Tests.ps1
-          ./scripts/Test-ScopeData.ps1
+          ./scripts/Test-ScopeData.ps1 -UseLearnFallback
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Build Jekyll site

@@ -20,14 +20,14 @@ function New-Row {
 }
 
 function Test-Fixture {
-    param([string] $Name, [hashtable] $Row, [bool] $ShouldPass, [string] $ExpectedOutput)
+    param([string] $Name, [hashtable] $Row, [bool] $ShouldPass, [string] $ExpectedOutput, [switch] $UseLearnFallback)
     $path = [IO.Path]::GetTempFileName()
     try {
         ConvertTo-Yaml -Data @($Row) | Set-Content -LiteralPath $path
         $passed = $true
         $output = @()
         try {
-            $output = @(& $validator -Path $path 3>&1 6>&1)
+            $output = @(& $validator -Path $path -UseLearnFallback:$UseLearnFallback 3>&1 6>&1)
         } catch {
             $passed = $false
             $output += $_.Exception.Message
@@ -73,3 +73,28 @@ Test-Fixture 'AND and OR combinations' $row $true 'Validated 1'
 $row = New-Row
 $row.last_checked = [datetime]::UtcNow.AddDays(-181).ToString('yyyy-MM-dd')
 Test-Fixture 'stale date warns' $row $true 'over 180 days ago'
+
+function Invoke-WebRequest {
+    [CmdletBinding()]
+    param([uri] $Uri, [int] $TimeoutSec)
+    if ($Uri.AbsoluteUri -cne 'https://learn.microsoft.com/en-us/graph/permissions-reference?accept=text/markdown') {
+        throw "Unexpected catalog URI: $Uri"
+    }
+    [pscustomobject]@{ Content = @'
+### Fixture.Permission.Read.All
+
+| Category | Application | Delegated |
+| --- | --- | --- |
+| Identifier | - | 11111111-2222-4333-8444-555555555555 |
+'@ }
+}
+
+$row = New-Row
+$row.delegated_least = @('Fixture.Permission.Read.All')
+$row.higher_privileged = @('Fixture.Permission.Read.All')
+Test-Fixture 'Learn fallback accepts exact delegated and any matches' $row $true 'exact match verified against Microsoft Learn' -UseLearnFallback
+$row.application_least = @('Fixture.Permission.Read.All')
+Test-Fixture 'Learn fallback rejects unsupported application access' $row $false 'Fixture\.Permission\.Read\.All.+\(Application\).+No exact match' -UseLearnFallback
+$row = New-Row
+$row.delegated_least = @('Fixture.Permission.Read.All', 'fixture.Permission.Read.All')
+Test-Fixture 'Learn fallback rejects nonexact names' $row $false 'No exact match' -UseLearnFallback
